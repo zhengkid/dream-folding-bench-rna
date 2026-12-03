@@ -47,12 +47,14 @@
   <div class="wrap">
     <div class="video" id="hero-video">
 
-      <img src="media/replay_R1252_poster.png?v=c51451bd" alt="A frame of the replayed session: the agent's commands beside the versions of its model" style="display:block;width:100%;height:auto">
+      <video controls muted loop playsinline preload="metadata" poster="media/replay_R1252_poster.png?v=f3f24a90">
+        <source src="media/replay_R1252.mp4?v=cb8f5b34" type="video/mp4">
+      </video>
 
       <div class="cap">A real session, replayed: Claude Fable 5.2 folds CASP16 RNA target R1252 (520 nucleotides, no relative in the PDB) in the
         open-book setting. Left: the agent's own one-line description of each of its 93 shell commands. Right: every version of
         <span class="mono">model.pdb</span> it wrote, over the experimental structure. The TM-score rises from 0.187 to
-        0.214 over 6 versions. The video is to come; this is one of its frames. <a href="#demo">Replay it yourself.</a></div>
+        0.214 over 6 versions. <a href="#demo">Replay it yourself.</a></div>
     </div>
   </div>
 </div>
@@ -98,7 +100,7 @@
       <a href="https://zhengkid.github.io/dream-folding-bench/" target="_blank" rel="noopener">Dream-Folding-Bench</a> measured the
       field's central task for proteins: frontier coding agents turn a protein sequence into its three-dimensional structure on their own.</p>
     <p>RNA is a different test. The Protein Data Bank holds 258,828 structures with protein and 10,663 with RNA
-      (<a href="https://www.rcsb.org/statistics/distribution/polymer-entity-type" target="_blank" rel="noopener">PDB statistics</a>, 3 December 2026).      In CASP15 (2022), the first CASP with RNA, the four leading groups used no deep learning
+      (<a href="https://www.rcsb.org/statistics/distribution/polymer-entity-type" target="_blank" rel="noopener" title="PDB Data Distribution by Polymer Entity Type, read on 3 December 2026">PDB statistics</a>).      In CASP15 (2022), the first CASP with RNA, the four leading groups used no deep learning
       (<a href="https://doi.org/10.1002/prot.26602" target="_blank" rel="noopener">Das et al.</a>). In CASP16 (2024) the assessors
       found that nucleic-acid structure prediction &ldquo;remains dependent on the availability of previously solved experimental
       3D structural templates&rdquo;; all top-performing groups were human experts, and the AlphaFold 3 server, the assessors'
@@ -276,16 +278,16 @@
   <div class="wrap">
     <h2>Benchmarking 11 frontier agents from Anthropic and Google on CASP16 RNA</h2>
     <p class="intro">We then measure systematically how well frontier coding agents fold RNA on their own, on the same targets.</p>
-    <p><b>Setting.</b> 20 targets with 20 evaluation units (the single-chain RNA targets of CASP16,
-      after a bio-safety review); closed-book and open-book, three hours on one CPU core per target, one run per agent and
-      setting, 22 runs in all. The reference is the official CASP16 score of the AlphaFold 3 server.</p>
+    <p><b>Setting.</b> The same 20 targets (20 evaluation units); closed-book and open-book, three hours on
+      one CPU core per target, one run per agent and setting, 22 runs in all. The reference is the official CASP16 score
+      of the AlphaFold 3 server.</p>
     <p class="lead-in"><b>Findings.</b></p>
     <ul class="points">
       <li><b>Agents can fold RNA, and the leading ones are close together.</b> The best agent, Claude Fable 5.2, reaches
         0.438 open-book; seven of the 11 agents score between 0.406 and 0.438, and AlphaFold 3 reaches 0.461
         (<a href="#c16-a">Figure 2a</a>; <a href="#more-leaderboard">full results</a>).</li>
       <li><b>What an agent can look up matters most.</b> Without databases the best score is 0.233. With a relative in the
-        Protein Data Bank, eight agents score above AlphaFold 3; without one the agents reach 61% of its score
+        Protein Data Bank, eight agents score above AlphaFold 3; without one the median agent reaches 61% of its score
         (<a href="#c16-b">Figure 2b</a>; <a href="#more-template">more details</a>).</li>
       <li><b>The agents pace a session differently.</b> Every agent in Claude Code holds half of its final score within 33 minutes; in Gemini CLI this takes between 20 and 146 minutes
         (<a href="#c16-c">Figure 2c</a>; <a href="#more-sessions">more details</a>).</li>
