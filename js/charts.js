@@ -380,7 +380,13 @@
     B.rows.forEach(function (r) {
       const m = MODEL[r.model], tr = el("tr", null, null, body), td = el("td", "l", null, tr), sw = el("span", "sw", null, td);
       sw.style.background = COLOUR[m.harness]; td.appendChild(document.createTextNode(m.label + (FOOT[r.model] ? " " + FOOT[r.model] : "")));
-      [r.first, r.versions].concat(B.search.map(function (q) { return r[q.key]; }), [r.evaluator, r.viewer]).forEach(function (v) { el("td", null, fx(v, 0), tr); });
+      /* minutes: whole minutes, a half up; a median of counts over an even number of sessions can end in a half, and is shown with it; percentages are whole */
+      const half = function (v) { return Number.isInteger(v * 2) && !Number.isInteger(v) ? v.toFixed(1) : fx(v, 0); };
+      el("td", null, String(Math.floor(r.first + 0.5)), tr);
+      el("td", null, half(r.versions), tr);
+      B.search.forEach(function (q) { el("td", null, fx(r[q.key], 0), tr); });
+      el("td", null, half(r.evaluator), tr);
+      el("td", null, fx(r.viewer, 0), tr);
       el("td", null, fx(r.tm, 3), tr);
     });
   }
