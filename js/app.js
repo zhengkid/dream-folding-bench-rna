@@ -39,7 +39,8 @@
   (function () {
     const F = D.field, cmp = { cls: "all" };
     const again = C.fieldBars($("cmp-chart"), cmp);
-    segmented("cmp-class", function (v) { cmp.cls = v; again(); });
+    const heading = $("cmp-a-title");                                            // the panel's heading says what the chosen targets show (the builder's three headings)
+    segmented("cmp-class", function (v) { cmp.cls = v; again(); if (heading && F.titles && F.titles[v]) heading.lastChild.nodeValue = F.titles[v]; });
     toggle("cmp-toggle", "cmp-table", C.fieldTable);
     F.agents.forEach(function (e) { C.legendItem($("cmp-legend"), "", C.COLOUR[C.MODEL[e.model].harness], e.name + " (agent)"); });
     C.legendItem($("cmp-legend"), "", C.DARK, "AlphaFold 3 server at CASP16");
@@ -65,7 +66,7 @@
       if (D.signals.second_key) C.legendItem(h, "ring", "#6B7385", D.signals.second_key + " (c)");
     } else if (D.third === "time") {
       C.timeChart($("third-chart"), "open", 32 + D.models.length * 24 + 44);
-      C.legendItem(h, "dash", "#6B7385", "the earlier model of a pair (c)");
+      C.legendItem(h, "dash", "#6B7385", "an earlier model (c)");
     } else {
       const p = document.createElement("p"); p.className = "note"; p.textContent = "This panel is to come."; $("third-chart").appendChild(p);
     }

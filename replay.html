@@ -22,11 +22,12 @@
 <div class="page" id="page"><div id="replay"></div></div>
 <script>
   (function () {
+    var V = {"R1252":"14f0e36a","R1289":"647e94d9"};
     var q = new URLSearchParams(location.search), t = q.get("t") || "R1252", capture = q.get("capture") === "1";
     if (capture) { document.body.className = "capture"; var p = document.getElementById("page"); p.style.margin = "0"; p.style.padding = "0"; p.style.maxWidth = "none"; }
     var s = document.createElement("script");
-    s.src = "data/replay_" + t.replace(/[^A-Za-z0-9]/g, "") + ".js";
-    s.onload = function () { var r = document.createElement("script"); r.src = "js/replay.js"; r.onload = function () {
+    s.src = "data/replay_" + t.replace(/[^A-Za-z0-9]/g, "") + ".js" + (V[t] ? "?v=" + V[t] : "");
+    s.onload = function () { var r = document.createElement("script"); r.src = "js/replay.js?v=8b862563"; r.onload = function () {
       window.__replay = window.DFBReplayView(document.getElementById("replay"), window.DFB_REPLAY[t], { capture: capture, frames: q.get("frames") });
       if (!capture && q.get("play") !== "0") window.__replay.play();
     }; document.body.appendChild(r); };

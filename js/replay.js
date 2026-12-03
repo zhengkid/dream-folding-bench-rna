@@ -111,7 +111,7 @@
     const what = el("span", null, null, bar);
     what.appendChild(document.createTextNode("target ")); el("b", null, data.target, what);
     what.appendChild(document.createTextNode(" · " + data.length + " nucleotides · " + (data["class"] === "none by sequence" ? "no relative in the PDB" :
-      "a relative in the PDB" + (data.relative ? " (" + Math.round(data.relative.identity) + "% identical over nucleotides " + data.relative.aligned[0] + "–" + data.relative.aligned[1] + ")" : ""))));
+      "a relative in the PDB" + (data.relative ? " (" + Math.round(data.relative.identity) + "% identical)" : ""))));
     const clock = el("span", "clock", "", bar);
     const stage = el("div", "stage", null, host);
     const log = el("div", "log", null, stage);
@@ -146,8 +146,9 @@
     let TW = 0, tsvg = null, head = null, revealed = null, tx = null;
     const TH = 150, TL = 40, TR = 16, TT = 24, TB = 46, limit = data.limit;
     function timeline() {
-      TW = tl.clientWidth - 36;
-      if (TW <= 0) return;
+      const room = tl.clientWidth - 36;
+      if (room <= 0) return;                                        // the replay has left the page: nothing to draw anew
+      TW = room;
       tl.textContent = "";
       tsvg = svg("svg", { viewBox: "0 0 " + TW + " " + TH }, tl);
       tx = function (m) { return TL + (TW - TL - TR) * m / limit; };

@@ -7,7 +7,8 @@
   const NS = "http://www.w3.org/2000/svg";
   const COLOUR = { "Claude Code": "#B5613C", "Gemini CLI": "#3A78B2" };
   const INK = "#000000", MUTED = "#6B7385", RULE = "#D9DDE4", SOFT = "#E9ECF0", SURFACE = "#FFFFFF";
-  const DASHED = { fable51: 1, opus5: 1, flash38: 1, gemini31pro: 1 };         // the earlier model of a pair: a dashed line
+  const DASHED = {};                                                           // the earlier models: a dashed line; the builder names them (D.time.dashed)
+  ((D.time && D.time.dashed) || []).forEach(function (k) { DASHED[k] = 1; });
   const MODEL = {};
   D.models.forEach(function (m) { MODEL[m.key] = m; });
   const FOOT = D.foot || {};                                                   // the rows that carry a mark: {model key: mark}
@@ -30,17 +31,14 @@
     t.textContent = s;
     return t;
   }
-  /* a number as the launcher's table and the builder print it (Python's formatting): a value exactly half way between two
-     printed values goes to the even one, where toFixed would go up. Such a value is an odd multiple of 1 / 2^(d+1). */
+  /* a number as the page prints it: the decimal number the records hold (the noise of binary fractions removed), with a half
+     rounded up. The same rule as the `shown` texts of the core snapshot, the builder's text and the replay's three decimals,
+     so that a value reads the same in a figure, in a table and in a sentence (a mean of 0.3555 is 0.356 everywhere). */
   function fx(v, d) {
     if (v === null || v === undefined) return "–";
     v = Number(v);
-    const q = v * Math.pow(2, d + 1);
-    if (Number.isInteger(q) && Math.abs(q) % 2 === 1) {
-      const m = Math.round(v * Math.pow(10, d) - 0.5);
-      return ((m % 2 === 0 ? m : m + 1) / Math.pow(10, d)).toFixed(d);
-    }
-    return v.toFixed(d);
+    const p = Math.pow(10, d), a = Math.round(Math.abs(v) * p * 1e6) / 1e6, q = Math.floor(a + 0.5) / p;
+    return (v < 0 && q > 0 ? "-" : "") + q.toFixed(d);
   }
   function colourOf(key) { return COLOUR[MODEL[key].harness]; }
 
@@ -69,12 +67,21 @@
       hide: function () { tip.style.display = "none"; }
     };
   }
+  const AGAIN = [];                                                            // every chart's "draw again"
   function responsive(host, draw) {
     let last = 0;
     const go = function () { const w = host.clientWidth; if (w >= 200 && Math.abs(w - last) > 2) { last = w; draw(w); } };       // not before the layout has given it room
     if (window.ResizeObserver) new ResizeObserver(go).observe(host); else window.addEventListener("resize", go);
     go();
-    return function () { last = 0; go(); };
+    const again = function () { last = 0; go(); };
+    AGAIN.push(again);
+    return again;
+  }
+  /* the charts measure their names to lay themselves out: when the page's fonts arrive after the first drawing (a served page), they are drawn again */
+  if (document.fonts) {
+    const all = function () { AGAIN.forEach(function (f) { f(); }); };
+    if (document.fonts.ready) document.fonts.ready.then(all);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", all);
   }
   function clear(host) { while (host.firstChild) host.removeChild(host.firstChild); }
   function pointer(e, host) { const b = host.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
@@ -137,12 +144,18 @@
         const w = Math.max(x1 - x0, r);
         svg("path", { d: "M" + x0 + "," + (y - bar / 2) + "h" + (w - r) + "a" + r + "," + r + " 0 0 1 " + r + "," + r + "v" + (bar - 2 * r) + "a" + r + "," + r + " 0 0 1 " + (-r) + "," + r + "h" + (-(w - r)) + "z",
           fill: COLOUR[m.harness] }, s);
-        /* the value stands on a white ground, so that the line of AlphaFold 3 does not run through its digits */
-        text(s, x1 + (narrow ? 5 : 7), y + 4, fx(value, M.digits), { class: "value", style: small + ";paint-order:stroke;stroke:" + SURFACE + ";stroke-width:4px;stroke-linejoin:round" });
-        if (setting === "open") {                               // the same model without databases, on the same line
-          const o = cell(m.key, "closed", state.metric);
-          if (o) svg("circle", { cx: x(o.mean), cy: y, r: 4.5, fill: SURFACE, stroke: INK, "stroke-width": 1.6 }, s);
+        /* the value stands beside the end of its bar. Where the line of AlphaFold 3 would run through its digits there, it stands
+           inside the end of the bar, in white (if the bar has the room, and the ring of the closed-book value is not in that place) */
+        const shown = fx(value, M.digits), beside = x1 + (narrow ? 5 : 7), o = setting === "open" ? cell(m.key, "closed", state.metric) : null;
+        let inside = false;
+        if (AF3 && !avg) {
+          const probe = text(s, 0, -40, shown, { class: "value", style: small }), lw = probe.getComputedTextLength(), xa = x(AF3[state.metric]);
+          s.removeChild(probe);
+          inside = xa > beside - 5 && xa < beside + lw + 5 && x1 - x0 > lw + 18 && !(o && x(o.mean) > x1 - lw - 18);
         }
+        if (inside) text(s, x1 - 6, y + 4, shown, { class: "value", "text-anchor": "end", style: small + ";fill:#FFFFFF" });
+        else text(s, beside, y + 4, shown, { class: "value", style: small + ";paint-order:stroke;stroke:" + SURFACE + ";stroke-width:4px;stroke-linejoin:round" });
+        if (o) svg("circle", { cx: x(o.mean), cy: y, r: 4.5, fill: SURFACE, stroke: INK, "stroke-width": 1.6 }, s);       // the same model without databases, on the same line
         const hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0 }, s);
         const show = function (e) {
           const p = e && e.clientX !== undefined ? pointer(e, host) : [x1, y];
@@ -379,7 +392,7 @@
     const body = el("tbody", null, null, t);
     B.rows.forEach(function (r) {
       const m = MODEL[r.model], tr = el("tr", null, null, body), td = el("td", "l", null, tr), sw = el("span", "sw", null, td);
-      sw.style.background = COLOUR[m.harness]; td.appendChild(document.createTextNode(m.label + (FOOT[r.model] ? " " + FOOT[r.model] : "")));
+      sw.style.background = COLOUR[m.harness]; td.appendChild(document.createTextNode(m.label));
       /* minutes: whole minutes, a half up; a median of counts over an even number of sessions can end in a half, and is shown with it; percentages are whole */
       const half = function (v) { return Number.isInteger(v * 2) && !Number.isInteger(v) ? v.toFixed(1) : fx(v, 0); };
       el("td", null, String(Math.floor(r.first + 0.5)), tr);
@@ -401,7 +414,7 @@
     clear(host);
     const t = el("table", "heat", null, host), h = el("tr", null, null, el("thead", null, null, t));
     el("th", null, "", h);
-    D.models.forEach(function (m) { const th = el("th", "rot", null, h); el("div", null, m.short + (FOOT[m.key] || ""), th); });
+    D.models.forEach(function (m) { const th = el("th", "rot", null, h); el("div", null, m.short, th); });
     el("th", null, "", h);
     D.target_refs.forEach(function (q) { const th = el("th", "rot", null, h); el("div", null, q.name, th); });
     const body = el("tbody", null, null, t);
@@ -415,12 +428,12 @@
         lab.title = x.title;
         D.models.forEach(function (m) {
           const v = x[setting][m.key], c = el("td", null, v === undefined || v === null ? "" : fx(v, 2), r);
-          if (v !== undefined && v !== null) { const q = shade(v); c.style.background = q.bg; c.style.color = q.fg; c.title = m.label + " on " + x.target + ", " + setting + "-book: " + v.toFixed(3); }
+          if (v !== undefined && v !== null) { const q = shade(v); c.style.background = q.bg; c.style.color = q.fg; c.title = m.label + " on " + x.target + ", " + setting + "-book: " + fx(v, 3); }
         });
         el("td", "sep", "", r);
         D.target_refs.forEach(function (g) {
           const v = x.refs[g.key], a = el("td", null, v === null || v === undefined ? "" : fx(v, 2), r);
-          if (v !== null && v !== undefined) { const q = shade(v); a.style.background = q.bg; a.style.color = q.fg; a.title = g.title + " on " + x.target + " at CASP16: " + v.toFixed(3); }
+          if (v !== null && v !== undefined) { const q = shade(v); a.style.background = q.bg; a.style.color = q.fg; a.title = g.title + " on " + x.target + " at CASP16: " + fx(v, 3); }
         });
       });
     });
@@ -547,8 +560,25 @@
       levels.forEach(function (g, i) {                           // what the groups of CASP16 reached: a level, not a curve
         svg("line", { x1: left, x2: W - right, y1: y(g.value), y2: y(g.value), stroke: g.colour || NEUTRAL, "stroke-width": i === 0 ? 2 : 1.4, "stroke-dasharray": "5 4" }, s);
       });
-      if (compact) {                                             // the levels are named at the left, where no curve has risen yet: the upper one above its line, the next below
-        levels.forEach(function (g, i) { text(s, left + 6, y(g.value) + (i === 0 ? -7 : 15), g.name + " · " + fx(g.value, 3), { style: small }); });
+      if (compact) {                                             // the two upper levels are named at the left, where no curve has risen yet: the first above its line, the next below
+        levels.forEach(function (g, i) {
+          const label = g.name + " · " + fx(g.value, 3);
+          if (i < 2) { text(s, left + 6, y(g.value) + (i === 0 ? -7 : 15), label, { style: small }); return; }
+          /* a further level lies where the curves pass: its name stands below its line (else above it) over the first stretch of minutes in which no curve comes near */
+          const probe = text(s, 0, -40, label, { style: small }), lw = probe.getComputedTextLength();
+          s.removeChild(probe);
+          const span = lw / (W - left - right) * end, high = 15 / (H - top - bottom) * max;      // the name's width in minutes, its height in units of the score
+          let at = null;
+          [15, -7].forEach(function (dy) {
+            const lo = dy > 0 ? g.value - 1.5 * high : g.value - 0.2 * high, hi = dy > 0 ? g.value + 0.2 * high : g.value + 1.5 * high;
+            for (let m = 4; !at && m + span <= end - 2; m += 2) {
+              const free = F.agents.every(function (e) { return e[key].every(function (v, k) { const t = F.minutes[k]; return t < m - 4 || t > m + span + 4 || v < lo || v > hi; }); });
+              if (free) at = [m, dy];
+            }
+          });
+          if (!at) at = [4, 15];
+          text(s, x(at[0]), y(g.value) + at[1], label, { style: small });
+        });
       } else {
         const names = levels.map(function (g) { return { at: y(g.value), label: g.name + " · " + fx(g.value, 3) }; });
         if (names.length) names[0].at -= 6;
