@@ -27,7 +27,7 @@
     if (capture) { document.body.className = "capture"; var p = document.getElementById("page"); p.style.margin = "0"; p.style.padding = "0"; p.style.maxWidth = "none"; }
     var s = document.createElement("script");
     s.src = "data/replay_" + t.replace(/[^A-Za-z0-9]/g, "") + ".js" + (V[t] ? "?v=" + V[t] : "");
-    s.onload = function () { var r = document.createElement("script"); r.src = "js/replay.js?v=8b862563"; r.onload = function () {
+    s.onload = function () { var r = document.createElement("script"); r.src = "js/replay.js?v=1af5cd33"; r.onload = function () {
       window.__replay = window.DFBReplayView(document.getElementById("replay"), window.DFB_REPLAY[t], { capture: capture, frames: q.get("frames") });
       if (!capture && q.get("play") !== "0") window.__replay.play();
     }; document.body.appendChild(r); };

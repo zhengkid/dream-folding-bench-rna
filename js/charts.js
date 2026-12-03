@@ -84,6 +84,9 @@
     if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", all);
   }
   function clear(host) { while (host.firstChild) host.removeChild(host.firstChild); }
+  /* A chart that is the last thing in its panel of a figure: the panel cuts what hangs below the drawing, and the title of the axis
+     stands 2 px above the drawing's lower edge. The drawing is this much higher, so that the title's g and brackets are whole. */
+  const UNDER = 4;
   function pointer(e, host) { const b = host.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
   /* the ticks of an axis from 0 to max in equal steps, without the drift of adding a fraction many times */
   function ticks(max, step) { const out = []; for (let i = 0; i * step <= max + 1e-9; i++) out.push(Math.round(i * step * 1000) / 1000); return out; }
@@ -512,7 +515,7 @@
       clear(host);
       const compact = W < 560, small = "font-size:11px", top = 6, bottom = 36, lines = P.rows.length + D.field.classes.length;
       const H = height || (top + lines * 15 + bottom), rowH = (H - top - bottom) / lines;
-      const s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "TM-score target by target: " + P.agent_name + " and " + P.other_name }, host);
+      const s = svg("svg", { viewBox: "0 0 " + W + " " + (H + UNDER), role: "img", "aria-label": "TM-score target by target: " + P.agent_name + " and " + P.other_name }, host);
       let widest = 0;
       P.rows.forEach(function (r) { const m = text(s, 0, -40, r.target, { class: "name", style: small }); widest = Math.max(widest, m.getComputedTextLength()); s.removeChild(m); });
       const left = Math.ceil(widest) + 12, right = compact ? 12 : 58;
@@ -552,7 +555,7 @@
       const end = F.minutes[F.minutes.length - 1];
       const compact = W < 560, small = compact ? "font-size:11.5px" : "";
       const left = compact ? 28 : 36, right = compact ? 12 : 150, top = compact ? 8 : 12, H = height || 320, bottom = compact ? 36 : 42, max = O.max || 0.6, step = max > 0.7 ? 0.2 : 0.1;
-      const s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Mean TM-score over the minutes of a session, beside the groups of CASP16" }, host);
+      const s = svg("svg", { viewBox: "0 0 " + W + " " + (H + (compact ? UNDER : 0)), role: "img", "aria-label": "Mean TM-score over the minutes of a session, beside the groups of CASP16" }, host);
       const x = function (v) { return left + (W - left - right) * v / end; }, y = function (v) { return top + (H - top - bottom) * (1 - v / max); };
       ticks(max, step).forEach(function (v) { svg("line", { x1: left, x2: W - right, y1: y(v), y2: y(v), class: v === 0 ? "axis" : "grid" }, s); text(s, left - 6, y(v) + 4, v.toFixed(1), { "text-anchor": "end", style: small }); });
       for (let v = 0; v <= end; v += (compact ? 60 : 30)) text(s, x(v), H - (compact ? 18 : 24), String(v), { "text-anchor": "middle", style: small });

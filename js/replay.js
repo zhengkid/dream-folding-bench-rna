@@ -332,7 +332,7 @@
       paint(minute);
       if (!tsvg || Math.abs(tl.clientWidth - 36 - TW) > 2) timeline();
       if (head) { const x = tx(minute); head.setAttribute("x1", x); head.setAttribute("x2", x); revealed.setAttribute("width", x + 0.5); }
-      button.textContent = state.playing ? "❚❚" : (minute >= end ? "↺" : "▶");
+      button.textContent = state.playing ? "❚❚" : (minute >= end - 1e-6 ? "↺" : "▶");
     }
 
     function tick(now) {

@@ -166,7 +166,7 @@
       <div class="cell"><h4>Task and targets</h4>
         <p>20 single-chain RNA targets of the nucleic-acid assessment of CASP16 (2024), 58 to 833
           nucleotides long, each one official evaluation unit. A bio-safety review excluded RNAs of eukaryotic viruses; targets
-          whose own structure was already in the Protein Data Bank at their release were excluded too. The agent must submit one
+          whose own sequence already had a structure in the Protein Data Bank at their release were excluded too. The agent must submit one
           chain with all heavy atoms for every nucleotide of the sequence.</p></div>
       <div class="cell"><h4>Tools and feedback</h4>
         <p><b>3D visual feedback:</b> a renderer draws any candidate structure from several viewpoints as an image the agent can look at
@@ -223,7 +223,7 @@
       evaluated Claude Fable 5.2 and Gemini 4 Neon, the leading agent of each provider, beside the groups of CASP16 (2024):
       human expert groups, automated servers and the AlphaFold 3 server.</p>
     <p><b>Setting.</b> 20 single-chain RNA targets of CASP16, each one evaluation unit (after excluding RNAs of eukaryotic viruses in
-      a bio-safety review, and targets whose own structure was already in the Protein Data Bank); open-book, one run of three hours on
+      a bio-safety review, and targets whose own sequence already had a structure in the Protein Data Bank); open-book, one run of three hours on
       one CPU core per target, with the Protein Data Bank as of each target's release date and the databases RNAcentral (release 24)
       and Rfam (release 14.10). The baselines are the organisers' official scores of each group's first model on the same targets,
       for the 11 groups with a first model on every target; AlphaFold 3 is the group AF3-server, the public
@@ -266,7 +266,7 @@
       </div>
       <figcaption class="cap"><b>Figure 1.</b> <b>a</b> Mean TM-score on all 20 targets, beside the 11 groups of CASP16
         with a first model on every target. <b>b</b> The TM-score of Claude Fable 5.2 and of AlphaFold 3 on each target. <b>c</b> The score of
-        the model each session holds at a given minute, on all 20 targets; the dashed levels are the best group, AlphaFold 3 and Zheng, the highest of the five groups that Claude Fable 5.2 passes. <b>d</b> The
+        the model each session holds at a given minute, on all 20 targets; the dashed levels are Vfold (the best group), AlphaFold 3, and Zheng, the highest of the five groups that Claude Fable 5.2 passes. <b>d</b> The
         same on the 8 targets with a relative in the Protein Data Bank; the dashed level is the best group there.</figcaption>
       <div class="figlinks"><button class="linkbtn" id="cmp-toggle">Show the table</button></div>
       <div class="tablewrap hidden" id="cmp-table"></div>
@@ -317,7 +317,7 @@
           <div class="legend" id="c16-legend"></div>
           <div class="cap"><b>Figure 2.</b> <b>a</b>, mean over 20 evaluation units, one run per agent and setting. † Gemini 4 Hydrogen frequently returned empty responses, possibly because of the agent harness; its scores may underestimate its ability. ‡ Claude Fable 5.1: in 4 closed-book and 5 open-book sessions the fallback model Claude Opus 5 answered 664 of the 773 calls.
             <b>b</b>, mean TM-score, open-book, of the 11 agents, with targets grouped by what a sequence search finds in the PDB
-            released before the target: a relative, or none. <b>c</b>, the score of the model each session holds at a given minute, open-book: mean TM-score over the 20 units; dashed lines: the earlier models (Claude Fable 5.1, Claude Opus 5, Gemini 3.8 Flash, Gemini 3.1 Pro). A session is ended three minutes after its limit; a model written in those minutes counts for the score (a) and lies beyond the axis (Gemini 4 Carbon).</div>
+            released before the target: a relative, or none. <b>c</b>, the score of the model each session holds at a given minute, open-book: mean TM-score over the 20 units; dashed lines: the earlier models (Claude Fable 5.1, Claude Opus 5, Gemini 3.8 Flash, Gemini 3.1 Pro).</div>
         </div>
       </div>
     </figure>
@@ -325,7 +325,7 @@
     <details class="more" id="more-leaderboard"><summary>More details: full results of all 11 agents on TM-score, GDT_TS and lDDT</summary>
       <div class="tablewrap" id="lb-table"></div>
     <p class="note">Mean over the 20 evaluation units; one run per agent and setting. Rows are ordered by
-      open-book TM-score. Average: the mean of the closed-book and the open-book TM-score. All agents use the geometry + physics evaluator.
+      open-book TM-score. Average: the mean of the closed-book and the open-book TM-score. All agents use the geometry + physics evaluator. A session is ended three minutes after its limit; a model written in those minutes counts for the score and lies beyond the axis of Figure 2c (Gemini 4 Carbon).
       Below the agents: the 11 groups of CASP16 with a first model on every target, with their published scores
       (AF3-server is the AlphaFold 3 server), and a baseline without any language model: the chain written as one strand of a helix. † Gemini 4 Hydrogen frequently returned empty responses, possibly because of the agent harness; its scores may underestimate its ability. ‡ Claude Fable 5.1: in 4 closed-book and 5 open-book sessions the fallback model Claude Opus 5 answered 664 of the 773 calls.</p>
     </details>
@@ -394,11 +394,11 @@
     <div class="grid2" style="margin-top:22px">
       <div class="cell">
         <h4>Without a relative · R1252</h4>
-        <p>The search names the family, ROOL; the archive holds no relative to copy. The session builds its own model: it takes the family's base pairs, corrects them with the covariation it computes from the family's alignment, builds ideal helices, places them as rigid bodies by simulated annealing, and fits all atoms with a minimizer it writes itself. The first model, after 32 minutes, scores 0.187. A flatter arrangement of the helices takes it to 0.214; from then on the versions bend and polish that arrangement and stay there. AlphaFold 3 scores 0.198 on this target.</p>
+        <p>The search names the family, ROOL; the archive holds no relative to copy. The session builds its own model: it takes the family's base pairs, corrects them with the covariation it computes from the family's alignment, builds ideal helices, places them as rigid bodies by simulated annealing, and fits all atoms with a minimiser it writes itself. The first model, after 31 minutes, scores 0.187. A flatter arrangement of the helices takes it to 0.214; from then on the versions bend and polish that arrangement and stay there. AlphaFold 3 scores 0.198 on this target.</p>
       </div>
       <div class="cell">
         <h4>With a relative · R1289</h4>
-        <p>The session searches the archive first and finds the intron at the centre of this chain: a crystal structure from 2004, 97% identical over nucleotides 47 to 228. It takes the intron from that structure and the tRNA at the two ends from another, and writes its first model after 26 minutes. That model scores 0.736. No template shows where the tRNA sits against the intron; the session docks it within the reach of the two linkers, 6 versions in all, and the delivered model scores 0.758. AlphaFold 3 scores 0.790 on this target.</p>
+        <p>The session searches the archive first and finds the intron at the centre of this chain in a crystal structure from 2004 (97% identical over nucleotides 47 to 228 in our own search). It takes the intron from that structure and the tRNA at the two ends from another, and writes its first model after 25 minutes. That model scores 0.736. No template shows where the tRNA sits against the intron; the session docks it within the reach of the two linkers, 6 versions in all, and the delivered model scores 0.758. AlphaFold 3 scores 0.790 on this target.</p>
       </div>
     </div>
     <details class="report" id="demo-report"><summary>Read the agent's closing report for this session</summary><pre></pre></details>
@@ -427,8 +427,8 @@
 <script src="data/data.js?v=7c6bf83e"></script>
 <script src="data/replay_R1252.js?v=14f0e36a"></script>
 <script src="data/replay_R1289.js?v=647e94d9"></script>
-<script src="js/charts.js?v=98b7e25d"></script>
-<script src="js/replay.js?v=8b862563"></script>
+<script src="js/charts.js?v=e4eec6b9"></script>
+<script src="js/replay.js?v=1af5cd33"></script>
 <script src="js/app.js?v=f59596b0"></script>
 </body>
 </html>
