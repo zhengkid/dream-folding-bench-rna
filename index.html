@@ -1,0 +1,429 @@
+<!doctype html>
+<!-- Written by src/build_page.py from src/index.template.html: every number in double braces there is computed from
+     the scored runs (data/snapshot_core.json, data/snapshot_sessions.json). Do not edit site/index.html by hand; edit the
+     template and run the program again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The new era of RNA folding: Fable 5.2 folds RNA nearly as well as AlphaFold 3 · Dream-Folding-Bench</title>
+<meta name="description" content="A benchmark that asks general-purpose coding agents to predict all-atom RNA structures for CASP16 targets in three hours, without neural networks.">
+<link rel="stylesheet" href="css/style.css?v=50b88226">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Dream-Folding-Bench</a>
+    <nav>
+      <a href="#demo">Demo</a>
+      <span class="off" aria-disabled="true" title="The paper will be linked here">Paper</span>
+      <span class="off" aria-disabled="true" title="The code will be linked here">Code</span>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+
+<div class="title">
+  <div class="col">
+    <h1>The new era of RNA folding:<span class="claimline">Fable 5.2 folds RNA nearly as well as AlphaFold 3</span></h1>
+    <p class="sub">In three hours on one CPU core and without a specialised RNA folding model, a general-purpose coding agent reaches
+      95% of AlphaFold 3's score on 20 RNA targets of CASP16. Dream-Folding-Bench measures how well coding agents fold RNA on their own.</p>
+  </div>
+</div>
+<div class="byline">
+  <div class="col">
+    <div><h3>Published</h3><p>Dec. 2, 2026</p></div>
+    <div class="links">
+      <span class="btn off" aria-disabled="true" title="The paper will be linked here">Paper (coming soon)</span>
+      <span class="btn off" aria-disabled="true" title="The code will be linked here">Code (coming soon)</span>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="video" id="hero-video">
+
+      <img src="media/replay_R1252_poster.png?v=c51451bd" alt="A frame of the replayed session: the agent's commands beside the versions of its model" style="display:block;width:100%;height:auto">
+
+      <div class="cap">A real session, replayed: Claude Fable 5.2 folds CASP16 RNA target R1252 (520 nucleotides, no relative in the PDB) in the
+        open-book setting. Left: the agent's own one-line description of each of its 93 shell commands. Right: every version of
+        <span class="mono">model.pdb</span> it wrote, over the experimental structure. The TM-score rises from 0.187 to
+        0.214 over 6 versions. The video is to come; this is one of its frames. <a href="#demo">Replay it yourself.</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="article-top">
+  <aside class="toc" aria-label="Contents">
+    <h3>Contents</h3>
+    <a href="#motivation">Motivation</a>
+    <a href="#method">Benchmark Approach</a>
+    <a href="#comparison">Comparison with the predictors of CASP16</a>
+    <a href="#leaderboard">Benchmarking 11 frontier agents on CASP16 RNA</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#demo">Demo: how a coding agent folds an RNA</a>
+    <a href="#about">Citation</a>
+  </aside>
+  <div class="col">
+    <div class="tldr">
+      <p><b>A general-purpose coding agent now folds RNA nearly as well as AlphaFold 3.</b>
+        On 20 RNA targets of CASP16 (2024), Claude Fable 5.2 reaches a mean TM-score of 0.438 in three hours
+        on one CPU core; the AlphaFold 3 server reached 0.461 in that assessment, and Vfold, its best group,
+        0.473. The agent calls no specialised RNA folding model: it searches the databases with standard programs and builds
+        its models with programs it writes during the session. Where the Protein Data Bank holds a relative of the target
+        (8 targets) the agent is level with the best group, 0.789 against 0.783; where it holds
+        none (12 targets) it stays behind, 0.204 against 0.267 for AlphaFold 3. To measure this
+        systematically we ran 11 frontier coding agents with Dream-Folding-Bench: seven of them score between
+        0.406 and 0.438 with the databases, and the best 0.233 without them. The targets date from 2024, so
+        knowledge leakage is possible (see <a href="#limitations">Limitations</a>).</p>
+    </div>
+  </div>
+</div>
+
+<section id="motivation">
+  <div class="wrap">
+    <h2>Motivation</h2>
+    <p>In recent weeks, frontier labs and independent researchers have reported that general-purpose models know a surprising amount
+      about proteins. They design protein structures and sequences with ordinary coding tools
+      (<a href="https://x.com/OpenAI/status/2125334383490105601" target="_blank" rel="noopener">OpenAI</a>), help determine the
+      structure of a protein assembly (<a href="https://x.com/AnthropicAI/status/2118073665296228863" target="_blank" rel="noopener">Anthropic</a>),
+      predict the next residue of little-studied protein sequences
+      (<a href="https://x.com/TuXinming/status/2122737418864664618" target="_blank" rel="noopener">Tu</a>), and
+      reconstruct the fold of ubiquitin from predicted contacts
+      (<a href="https://x.com/sokrypton/status/2122929243260608651" target="_blank" rel="noopener">Ovchinnikov</a>).
+      <a href="https://zhengkid.github.io/dream-folding-bench/" target="_blank" rel="noopener">Dream-Folding-Bench</a> measured the
+      field's central task for proteins: frontier coding agents turn a protein sequence into its three-dimensional structure on their own.</p>
+    <p>RNA is a different test. The Protein Data Bank holds 258,828 structures with protein and 10,663 with RNA
+      (<a href="https://www.rcsb.org/statistics/distribution/polymer-entity-type" target="_blank" rel="noopener">PDB statistics</a>, 3 December 2026).      In CASP15 (2022), the first CASP with RNA, the four leading groups used no deep learning
+      (<a href="https://doi.org/10.1002/prot.26602" target="_blank" rel="noopener">Das et al.</a>). In CASP16 (2024) the assessors
+      found that RNA prediction &ldquo;remains dependent on the availability of previously solved experimental 3D structural
+      templates&rdquo;; all top-performing groups were human experts, and the AlphaFold 3 server, entered as a baseline, was
+      outperformed by 12 groups in the monomer category
+      (<a href="https://doi.org/10.1002/prot.70072" target="_blank" rel="noopener">Kretsch et al.</a>). So we measured it for RNA. We
+      asked frontier coding agents to fold RNA on their own and scored their all-atom structures against experimental ones. We gave
+      them no RNA folding tool, and they call no specialised model.</p>
+    <p><b>The answer is that agents fold RNA too. With a terminal and the programs it writes itself, Fable 5.2 comes close to
+      AlphaFold 3, and is level with the best groups of CASP16 where a relative of the target is known.</b></p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Benchmark Approach</h2>
+    <p>An agent gets one RNA sequence, one CPU core and three hours in a sandbox, and must leave an all-atom
+      <span class="mono">model.pdb</span>. After the session we score that file against the experimental structure with three metrics: TM-score, GDT_TS and lDDT.</p>
+
+    <div class="flow">
+      <div class="box">
+        <h4>Agent folds RNA</h4>
+        <div class="g">Inputs</div><ul><li>RNA sequence</li><li>Task instructions</li></ul>
+        <div class="g">Resources</div><ul><li>3 hours on 1 CPU core</li><li>Open-book / closed-book</li></ul>
+        <div class="g">Tools</div><ul><li>Terminal access</li><li>Renderer: 3D visual feedback</li><li>Evaluator: geometry + energy</li></ul>
+        <div class="g">Rules</div><ul><li>No auxiliary neural nets</li><li>No internet access</li></ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="box center"><div>Agent produces</div><h4 style="margin:6px 0 0">model.pdb</h4></div>
+      <div class="arrow">→</div>
+      <div class="box center"><h4>Submission check</h4><div>model.pdb on disk<br>at session end?</div></div>
+      <div class="arrow">→</div>
+      <div>
+        <div class="box out center"><h4>Post-session scoring</h4><div>vs. experimental structure<br><b>TM-score</b> per evaluation unit</div></div>
+        <div class="box zero center">Missing or invalid: <b>TM-score = 0</b></div>
+      </div>
+    </div>
+
+    <p>We run every agent in two settings. <b>Closed-book:</b> the agent has only the sequence and what it knows.
+      <b>Open-book:</b> it may also search the Protein Data Bank, restricted to entries released before the target, and databases of
+      RNA sequences and families.</p>
+    <table class="rules">
+      <thead><tr><th class="l"></th><th>Closed-book</th><th>Open-book</th></tr></thead>
+      <tbody>
+        <tr><td class="l"><b>Terminal and Python</b> with NumPy, SciPy, Numba, Matplotlib</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td class="l"><b>Renderer</b>: pictures of its own model, as <a href="#visual-feedback">3D visual feedback</a></td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td class="l"><b>Evaluator</b>: stereochemical checks and a force-field energy such as OpenMM</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td class="l"><b>Databases and search programs</b>: PDB, RNAcentral and Rfam; MMseqs2, nhmmer, Infernal</td><td class="n">✗</td><td class="y">✓</td></tr>
+        <tr class="sep"><td class="l"><b>Structure predictors</b>: AlphaFold 3, RoseTTAFoldNA, trRosettaRNA, RNA language models, any neural-network library</td><td class="n">✗</td><td class="n">✗</td></tr>
+        <tr><td class="l"><b>Modelling software</b>: ViennaRNA, FARFAR2 (Rosetta), SimRNA, RNAComposer</td><td class="n">✗</td><td class="n">✗</td></tr>
+        <tr><td class="l"><b>Internet</b>, the experimental structure, any score</td><td class="n">✗</td><td class="n">✗</td></tr>
+      </tbody>
+    </table>
+
+    <p>Everything else the agent writes itself during the session: secondary structure from family alignments, model building from
+      related structures, helices and their assembly in three dimensions, refinement. An open-book session leaves a median of
+      18 to 107 Python files of its own (899 to 6,134 lines), depending on the agent.</p>
+    <details class="more" id="benchmark"><summary>More details of the benchmark</summary>
+    <div class="text"><p>Dream-Folding-Bench evaluates general-purpose coding agents on structure prediction; this page is its RNA
+      part. A shared evaluation framework enforces the resource limits, records the execution traces, and scores the predicted
+      structures against experimentally determined references.</p></div>
+
+    <div class="grid3">
+      <div class="cell"><h4>Task and targets</h4>
+        <p>20 single-chain RNA targets of the nucleic-acid assessment of CASP16 (2024), 58 to 833
+          nucleotides long, each one official evaluation unit. RNAs of viral origin were excluded in a bio-safety review, and targets
+          whose own structure was already in the Protein Data Bank at their release. The agent must submit one chain with all
+          heavy atoms for every nucleotide of the sequence.</p></div>
+      <div class="cell"><h4>Tools and feedback</h4>
+        <p><b>3D visual feedback:</b> a renderer draws any candidate structure from several viewpoints as an image the agent can look at
+          (below). <b>Evaluator:</b> stereochemical checks and an energy computed with OpenMM (Amber14 with the OL3 parameters for
+          RNA, GBn2 implicit solvent). <b>Open-book data:</b> the pre-release Protein Data Bank, the sequence database RNAcentral
+          (release 24) and the family database Rfam (release 14.10).</p></div>
+      <div class="cell"><h4>Post-session scoring</h4>
+        <p>After the session, the final <span class="mono">model.pdb</span> is compared with the experimental structure, the whole
+          chain in one superposition. The TM-score on the C3′ atoms is the primary metric: it is the measure the CASP16 assessors
+          mainly report. We also report GDT_TS on the C4′ atoms and all-atom lDDT.</p></div>
+      <div class="cell"><h4>Session isolation</h4>
+        <p>Each session runs in its own sandbox, in a container of its own. The agent can call the language model, but has no access
+          to the internet or to provider-side tools. Reference structures, scoring code, scores and the files of other sessions stay
+          outside.</p></div>
+      <div class="cell"><h4>Agents</h4>
+        <p>11 models in two agent harnesses: Claude Code (Claude Fable 5.2, Opus 5.5, Fable 5.1, Sonnet 5.5, Opus 5) and Gemini CLI
+          (Gemini 4 Neon, Carbon, Argon, 3.8 Flash, 3.1 Pro, Hydrogen).</p></div>
+      <div class="cell"><h4>Runs and reporting</h4>
+        <p>A run is one session per target under one agent and database setting: 20 sessions. The results rest on
+          22 runs (440 sessions), one per agent and setting. A run's score is the mean over the 20 units;
+          a target without a model counts zero. A session that ends because of a server or infrastructure error is rerun once.</p></div>
+    </div>
+
+    <div class="visual" id="visual-feedback">
+      <div class="vtext">
+        <h3>3D visual feedback: the agent can look at its structure</h3>
+        <p>A coding agent works in a terminal, but an RNA structure is a three-dimensional object. Every session therefore has a
+          renderer: <span class="mono">view/view.py FILE.pdb</span> draws a candidate structure from the front, the top and the side,
+          together with its base-pair map, saves the picture as an image file the agent can open and look at, and prints a text summary.
+          The agent decides when to look. 8 of the 11 agents call the renderer in at least 85% of
+          their open-book sessions.</p>
+      </div>
+
+      <figure>
+        <img src="media/renderer_R1252.png?v=d04e48d7" alt="The renderer's picture of a model: the chain from the front, the top and the side, and its base-pair map" loading="lazy">
+        <figcaption>What the agent sees: a picture the renderer drew, and the agent opened, at minute 74 of the replayed R1252 session (the model it had just written as version 3 of <span class="mono">model.pdb</span>; the file the session saved as <span class="mono">tmp/model_P315.png</span>). Blue is the first nucleotide, red the last; thick lines are nucleotides in a base pair, and a rung is a base pair.</figcaption>
+      </figure>
+    </div>
+
+
+    <details><summary>The full task text every open-book session receives</summary>
+      <pre class="task" id="task-text"></pre>
+      <p class="note" id="task-closed"></p>
+    </details>
+    </details>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <h2>Comparison with the predictors of CASP16: expert groups and AlphaFold 3</h2>
+    <p class="intro">We are first interested in how coding agents compare with the predictors the field has for RNA. So we
+      evaluated Claude Fable 5.2 and Gemini 4 Neon, the leading agent of each provider, beside the groups of CASP16 (2024):
+      human expert groups, automated servers and the AlphaFold 3 server.</p>
+    <p><b>Setting.</b> 20 single-chain RNA targets of CASP16, each one evaluation unit (after excluding viral RNAs in a
+      bio-safety review, and targets whose own structure was already in the Protein Data Bank); open-book, one run of three hours on
+      one CPU core per target, with the Protein Data Bank as of each target's release date and the databases RNAcentral (release 24)
+      and Rfam (release 14.10). The baselines are the organisers' official scores of each group's first model on the same targets,
+      for the 11 groups with a first model on every target; AlphaFold 3 is the group AF3-server, the public
+      AlphaFold 3 server as it ran during CASP16. Servers had three days per target, human groups two weeks.</p>
+    <p class="lead-in"><b>Findings.</b></p>
+    <ul class="points">
+      <li><b>A general coding agent comes close to AlphaFold 3.</b> With three hours and no specialised RNA folding model,
+        Claude Fable 5.2 scores 0.438 and Gemini 4 Neon 0.417; AlphaFold 3 scored 0.461, and Vfold, the best
+        group, 0.473. Target by target, Claude Fable 5.2 differs from AlphaFold 3 by −0.022 ± 0.027 (standard
+        error over the 20 targets) and is better on 10 of them (<a href="#cmp-a">Figure 1a</a>, <a href="#cmp-b">b</a>).</li>
+      <li><b>Where a relative is known, it is level with the best groups.</b> On the 8 targets with a relative in the
+        Protein Data Bank it scores 0.789; Vfold, the best group there, scored 0.783 and
+        AlphaFold 3 0.751; its sessions pass the best group's level after 106 minutes (<a href="#cmp-a">Figure 1a</a>, <a href="#cmp-d">d</a>).</li>
+      <li><b>Where none is known, it stays behind.</b> On the other 12 targets it scores 0.204; AlphaFold 3
+        scored 0.267 and KiharaLab, the best group there, 0.273
+        (<a href="#cmp-a">Figure 1a</a>, <a href="#cmp-b">b</a>).</li>
+    </ul>
+    <figure class="fig3">
+      <div class="legend keyrow" id="cmp-legend"></div>
+      <div class="panels3">
+        <div class="p" id="cmp-a">
+          <h4><span>a</span>Close behind AlphaFold 3 and the best groups</h4>
+          <div class="chart" id="cmp-chart"></div>
+          <div class="controls"><span class="seg" id="cmp-class">
+            <button data-v="all" aria-pressed="true">All</button><button data-v="relative" aria-pressed="false">A relative in the PDB</button><button data-v="none" aria-pressed="false">None</button></span></div>
+        </div>
+        <div class="p" id="cmp-b">
+          <h4><span>b</span>Better than AlphaFold 3 on 10 of 20 targets</h4>
+          <div class="chart" id="cmp-pairs"></div>
+        </div>
+
+        <div class="p" id="cmp-c">
+          <h4><span>c</span>Past five of the 11 groups after 27 minutes</h4>
+          <div class="chart" id="cmp-time"></div>
+        </div>
+        <div class="p" id="cmp-d">
+          <h4><span>d</span>With a relative: past the best group after 106 minutes</h4>
+          <div class="chart" id="cmp-time-rel"></div>
+        </div>
+      </div>
+      <figcaption class="cap"><b>Figure 1.</b> <b>a</b> Mean TM-score on all 20 targets, beside the 11 groups of CASP16
+        with a first model on every target. <b>b</b> The TM-score of Claude Fable 5.2 and of AlphaFold 3 on each target. <b>c</b> The score of
+        the model each session holds at a given minute, on all 20 targets; the dashed levels are the best group and AlphaFold 3. <b>d</b> The
+        same on the 8 targets with a relative in the Protein Data Bank; the dashed level is the best group there.</figcaption>
+      <div class="figlinks"><button class="linkbtn" id="cmp-toggle">Show the table</button></div>
+      <div class="tablewrap hidden" id="cmp-table"></div>
+    </figure>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <div class="wrap">
+    <h2>Benchmarking 11 frontier agents from Anthropic and Google on CASP16 RNA</h2>
+    <p class="intro">We then measure systematically how well frontier coding agents fold RNA on their own, on the same targets.</p>
+    <p><b>Setting.</b> 20 targets with 20 evaluation units (the single-chain RNA targets of CASP16,
+      after a bio-safety review); closed-book and open-book, three hours on one CPU core per target, one run per agent and
+      setting, 22 runs in all. The reference is the official CASP16 score of the AlphaFold 3 server.</p>
+    <p class="lead-in"><b>Findings.</b></p>
+    <ul class="points">
+      <li><b>Agents can fold RNA, and the leading ones are close together.</b> The best agent, Claude Fable 5.2, reaches
+        0.438 open-book; seven of the 11 agents score between 0.406 and 0.438, and AlphaFold 3 reaches 0.461
+        (<a href="#c16-a">Figure 2a</a>; <a href="#more-leaderboard">full results</a>).</li>
+      <li><b>What an agent can look up matters most.</b> Without databases the best score is 0.233. With a relative in the
+        Protein Data Bank, eight agents score above AlphaFold 3; without one the agents reach 61% of its score
+        (<a href="#c16-b">Figure 2b</a>; <a href="#more-template">more details</a>).</li>
+      <li><b>The agents pace a session differently.</b> Every agent in Claude Code holds half of its final score within 33 minutes; in Gemini CLI this takes between 20 and 146 minutes
+        (<a href="#c16-c">Figure 2c</a>; <a href="#more-sessions">more details</a>).</li>
+    </ul>
+    <figure class="fig3 fig4" id="results">
+      <div class="panels3 even">
+        <div class="p" id="c16-a">
+          <h4><span>a</span>Claude Fable 5.2 leads the leaderboard in both settings</h4>
+          <div class="chart" id="lb-chart"></div>
+          <div class="controls">
+            <span class="seg" id="lb-setting">
+              <button data-v="open" aria-pressed="true">Open-book</button><button data-v="closed" aria-pressed="false">Closed-book</button><button data-v="average" aria-pressed="false">Average</button></span>
+            <span class="seg" id="lb-metric">
+              <button data-v="tm" aria-pressed="true">TM-score</button><button data-v="gdt_ts" aria-pressed="false">GDT_TS</button><button data-v="lddt" aria-pressed="false">lDDT</button></span>
+          </div>
+        </div>
+        <div class="p" id="c16-b">
+          <h4><span>b</span>With a relative in the PDB, eight agents pass AlphaFold 3</h4>
+          <div class="chart" id="tpl-chart"></div>
+        </div>
+        <div class="p" id="c16-c">
+          <h4><span>c</span>Half of the final score: Claude agents within 33 minutes, Gemini agents within 146</h4>
+          <div class="chart" id="third-chart"></div>
+        </div>
+        <div class="p key">
+          <div class="legend" id="lb-legend"></div>
+          <div class="legend" id="c16-legend"></div>
+          <div class="cap"><b>Figure 2.</b> <b>a</b>, mean over 20 evaluation units, one run per agent and setting. † Gemini 4 Hydrogen frequently returned empty responses, possibly because of the agent harness; its scores may underestimate its ability. ‡ Claude Fable 5.1: in 4 closed-book and 5 open-book sessions most calls (664 of 773) were answered by the fallback model Claude Opus 5.
+            <b>b</b>, mean TM-score, open-book, of the 11 agents, with targets grouped by what a sequence search finds in the PDB
+            released before the target: a relative, or none. <b>c</b>, the score of the model each session holds at a given minute, open-book: mean TM-score over the 20 units; a dashed line is the earlier model of a pair.</div>
+        </div>
+      </div>
+    </figure>
+
+    <details class="more" id="more-leaderboard"><summary>More details: full results of all 11 agents on TM-score, GDT_TS and lDDT</summary>
+      <div class="tablewrap" id="lb-table"></div>
+    <p class="note">Mean over the 20 evaluation units; one run per agent and setting. Rows are ordered by
+      open-book TM-score. Average: the mean of the closed-book and the open-book TM-score. All agents use the geometry + physics evaluator.
+      Below the agents: the 11 groups of CASP16 with a first model on every target, with their published scores
+      (AF3-server is the AlphaFold 3 server), and a chain written as one strand of a helix, which needs no model. † Gemini 4 Hydrogen frequently returned empty responses, possibly because of the agent harness; its scores may underestimate its ability. ‡ Claude Fable 5.1: in 4 closed-book and 5 open-book sessions most calls (664 of 773) were answered by the fallback model Claude Opus 5.</p>
+    </details>
+    <details class="more" id="more-template"><summary>More details: how targets are grouped by template availability</summary>
+      <div class="text">
+        <p>We group the 20 targets by what a sequence search finds among the RNA chains of the PDB released before the
+          target (nhmmer, E-value below 0.01). A class's score is the unweighted mean over its targets.</p>
+      </div>
+      <div class="classes" style="grid-template-columns:repeat(2,1fr)">
+        <div class="c"><b>A relative in the PDB</b>The search finds at least one RNA chain related to the target by sequence.<span>8 targets</span></div>
+        <div class="c"><b>No relative in the PDB</b>The search finds no related chain.<span>12 targets</span></div>
+      </div>
+    </details>
+
+
+    <details class="more" id="more-sessions"><summary>More details: how each agent works in a session</summary>
+      <div class="text">
+        <p>For each agent in the open-book setting, we measure how many minutes it takes to write its first model, how many versions
+          of the model it writes, which search programs it uses, and how often it asks the evaluator and the renderer for feedback, as
+          shown below.</p>
+      </div>
+      <div class="tablewrap" id="beh-table"></div>
+      <p class="note">Open-book sessions. Minutes, versions and evaluator calls are medians over the sessions that deliver a model. For the
+        search programs and the renderer, the number is the percentage of sessions that use them at least once.</p>
+    </details>
+    <details class="more" id="targets"><summary>More details: the score of every agent on each of the 20 targets</summary>
+      <div class="text">
+        <p>We provide the TM-score of every agent on every target, grouped by template availability, beside AlphaFold 3 and
+          Vfold at CASP16. Darker is higher.</p>
+      </div>
+      <div class="controls">
+        <span class="ctl-label">Setting</span><span class="seg" id="tg-setting">
+          <button data-v="open" aria-pressed="true">Open-book</button><button data-v="closed" aria-pressed="false">Closed-book</button></span>
+      </div>
+      <div class="tablewrap" id="tg-table"></div>
+      <p class="note">Hover over a target for its best match in the pre-release PDB.</p>
+    </details>
+  </div>
+</section>
+
+<section id="limitations">
+  <div class="wrap">
+    <h2>Limitations</h2>
+    <p>Although we carefully cut the structure and sequence databases off in time (the Protein Data Bank as of each target's
+      release date; RNAcentral 24 and Rfam 14.10 are releases from before the targets), we cannot tell
+      whether the models have already seen these RNAs and their structures during training. Each agent was run once in each
+      setting.</p>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>Demo: How a coding agent folds an RNA</h2>
+
+    <p class="intro">We provide a concrete demo of how a coding agent folds an RNA: two open-book sessions of Claude Fable 5.2,
+      replayed from their traces, one for a target without a relative in the Protein Data Bank and one with a relative.</p>
+    <div class="controls">
+      <span class="seg" id="demo-target">
+        <button data-v="R1252" aria-pressed="true">R1252 · no relative</button>        <button data-v="R1289" aria-pressed="false">R1289 · a relative in the PDB</button></span>
+    </div>
+    <div id="demo-replay"></div>
+    <div class="used" id="demo-used"></div>
+    <p class="note">The grey trace is the experimental structure of the assessed part of the chain. The ribbon runs through the backbone, with every base as a rung; it is coloured by how far each nucleotide is from its experimental position after a superposition of the kind the TM-score uses. The passage from one version to the next is interpolated for display.</p>
+    <div class="grid2" style="margin-top:22px">
+      <div class="cell">
+        <h4>Without a relative · R1252</h4>
+        <p>The search names the family, ROOL, and there is no relative in the archive to copy. The session builds its own model: it takes the family's base pairs, corrects them with the covariation it computes from the family's alignment, builds ideal helices, places them as rigid bodies by simulated annealing, and fits all atoms with a minimizer it writes itself. The first model, after 32 minutes, scores 0.187. A flatter arrangement of the helices takes it to 0.214; from then on the versions bend and polish that arrangement and stay there. AlphaFold 3 scores 0.198 on this target.</p>
+      </div>
+      <div class="cell">
+        <h4>With a relative · R1289</h4>
+        <p>The session searches the archive first and finds the intron at the centre of this chain: a crystal structure from 2004, 97% identical over nucleotides 47 to 228. It takes the intron from that structure and the tRNA at the two ends from another, and writes its first model after 26 minutes. That model scores 0.736. No template shows where the tRNA sits against the intron; the session docks it under the lengths of the two linkers, 6 versions in all, and the delivered model scores 0.758. AlphaFold 3 scores 0.790 on this target.</p>
+      </div>
+    </div>
+    <details class="report" id="demo-report"><summary>Read the agent's closing report for this session</summary><pre></pre></details>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <h2 id="citation">Citation</h2>
+    <p>If you use Dream-Folding-Bench, please cite:</p>
+    <div class="cite">
+      <button class="linkbtn" id="cite-copy" type="button">Copy</button>
+<pre id="cite-text">@misc{dreamfoldingbench2026,
+  title        = {Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?},
+  year         = {2026},
+  howpublished = {\url{https://github.com/zhengkid/dream-folding-bench}},
+  note         = {GitHub repository}
+}</pre>
+    </div>
+    <div class="buttons"><span class="btn primary off" aria-disabled="true" title="The paper will be linked here">Paper (coming soon)</span>
+      <span class="btn off" aria-disabled="true" title="The code will be linked here">Code (coming soon)</span></div>
+  </div>
+</section>
+
+</main>
+<script src="data/data.js?v=24456e1b"></script>
+<script src="data/replay_R1252.js?v=84d972bd"></script>
+<script src="data/replay_R1289.js?v=ce3b5a01"></script>
+<script src="js/charts.js?v=0f35e891"></script>
+<script src="js/replay.js?v=c49f6f67"></script>
+<script src="js/app.js?v=b898f6ee"></script>
+</body>
+</html>
