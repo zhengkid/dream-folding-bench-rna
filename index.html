@@ -72,8 +72,8 @@
     <div class="tldr">
       <p><b>A general-purpose coding agent now folds RNA nearly as well as AlphaFold 3.</b>
         On 20 RNA targets of CASP16 (2024), Claude Fable 5.2 reaches a mean TM-score of 0.438 in three hours
-        on one CPU core; the AlphaFold 3 server reached 0.461 in that assessment, and Vfold, its best group,
-        0.473. The agent calls no specialised RNA folding model: it searches the databases with standard programs and builds
+        on one CPU core; on the same targets the AlphaFold 3 server scored 0.461, and Vfold, the best group of
+        CASP16, 0.473. The agent calls no specialised RNA folding model: it searches the databases with standard programs and builds
         its models with programs it writes during the session. Where the Protein Data Bank holds a relative of the target
         (8 targets) the agent is level with the best group, 0.789 against 0.783; where it holds
         none (12 targets) it stays behind, 0.204 against 0.267 for AlphaFold 3. To measure this
@@ -100,9 +100,9 @@
     <p>RNA is a different test. The Protein Data Bank holds 258,828 structures with protein and 10,663 with RNA
       (<a href="https://www.rcsb.org/statistics/distribution/polymer-entity-type" target="_blank" rel="noopener">PDB statistics</a>, 3 December 2026).      In CASP15 (2022), the first CASP with RNA, the four leading groups used no deep learning
       (<a href="https://doi.org/10.1002/prot.26602" target="_blank" rel="noopener">Das et al.</a>). In CASP16 (2024) the assessors
-      found that RNA prediction &ldquo;remains dependent on the availability of previously solved experimental 3D structural
-      templates&rdquo;; all top-performing groups were human experts, and the AlphaFold 3 server, entered as a baseline, was
-      outperformed by 12 groups in the monomer category
+      found that nucleic-acid structure prediction &ldquo;remains dependent on the availability of previously solved experimental
+      3D structural templates&rdquo;; all top-performing groups were human experts, and the AlphaFold 3 server, the assessors'
+      baseline, was outperformed by 12 groups in the nucleic-acid monomer category
       (<a href="https://doi.org/10.1002/prot.70072" target="_blank" rel="noopener">Kretsch et al.</a>). So we measured it for RNA. We
       asked frontier coding agents to fold RNA on their own and scored their all-atom structures against experimental ones. We gave
       them no RNA folding tool, and they call no specialised model.</p>
@@ -144,10 +144,10 @@
       <tbody>
         <tr><td class="l"><b>Terminal and Python</b> with NumPy, SciPy, Numba, Matplotlib</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td class="l"><b>Renderer</b>: pictures of its own model, as <a href="#visual-feedback">3D visual feedback</a></td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td class="l"><b>Evaluator</b>: stereochemical checks and a force-field energy such as OpenMM</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td class="l"><b>Evaluator</b>: stereochemical checks and a force-field energy computed with OpenMM</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td class="l"><b>Databases and search programs</b>: PDB, RNAcentral and Rfam; MMseqs2, nhmmer, Infernal</td><td class="n">✗</td><td class="y">✓</td></tr>
         <tr class="sep"><td class="l"><b>Structure predictors</b>: AlphaFold 3, RoseTTAFoldNA, trRosettaRNA, RNA language models, any neural-network library</td><td class="n">✗</td><td class="n">✗</td></tr>
-        <tr><td class="l"><b>Modelling software</b>: ViennaRNA, FARFAR2 (Rosetta), SimRNA, RNAComposer</td><td class="n">✗</td><td class="n">✗</td></tr>
+        <tr><td class="l"><b>RNA modelling software</b>: ViennaRNA, FARFAR2 (Rosetta), SimRNA, RNAComposer</td><td class="n">✗</td><td class="n">✗</td></tr>
         <tr><td class="l"><b>Internet</b>, the experimental structure, any score</td><td class="n">✗</td><td class="n">✗</td></tr>
       </tbody>
     </table>
@@ -181,11 +181,12 @@
           outside.</p></div>
       <div class="cell"><h4>Agents</h4>
         <p>11 models in two agent harnesses: Claude Code (Claude Fable 5.2, Opus 5.5, Fable 5.1, Sonnet 5.5, Opus 5) and Gemini CLI
-          (Gemini 4 Neon, Carbon, Argon, 3.8 Flash, 3.1 Pro, Hydrogen).</p></div>
+          (Gemini 4 Neon, Carbon, Argon, Gemini 3.8 Flash, 3.1 Pro, Gemini 4 Hydrogen).</p></div>
       <div class="cell"><h4>Runs and reporting</h4>
         <p>A run is one session per target under one agent and database setting: 20 sessions. The results rest on
           22 runs (440 sessions), one per agent and setting. A run's score is the mean over the 20 units;
-          a target without a model counts zero. A session that ends because of a server or infrastructure error is rerun once.</p></div>
+          a target without a model counts zero. A session that ends without a model because of a provider's safeguard or filter, or
+          an infrastructure error, is run once more.</p></div>
     </div>
 
     <div class="visual" id="visual-feedback">
@@ -420,11 +421,11 @@
 </section>
 
 </main>
-<script src="data/data.js?v=ad4cbf7a"></script>
+<script src="data/data.js?v=0b7ba4e2"></script>
 <script src="data/replay_R1252.js?v=84d972bd"></script>
 <script src="data/replay_R1289.js?v=ce3b5a01"></script>
 <script src="js/charts.js?v=a7ca816b"></script>
 <script src="js/replay.js?v=c49f6f67"></script>
-<script src="js/app.js?v=b898f6ee"></script>
+<script src="js/app.js?v=6f9fdcd0"></script>
 </body>
 </html>

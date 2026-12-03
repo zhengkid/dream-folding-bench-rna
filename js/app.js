@@ -108,7 +108,7 @@
     const lines = data.programs.reduce(function (a, p) { return a + p.lines; }, 0);
     const p = make("p", null, null, host);
     make("b", null, "Written by the agent itself: " + data.programs.length + " Python programs, " + lines.toLocaleString("en-US") + " lines.", p);
-    p.appendChild(document.createTextNode(" No structure-prediction or modelling software is installed in the session; these programs are the agent's method."));
+    p.appendChild(document.createTextNode(" No structure predictor and no RNA modelling program is installed in the session; these programs are the agent's method."));
     const det = make("details", null, null, host);
     make("summary", null, "The " + data.programs.length + " programs the session left in its workspace", det);
     const list = make("div", "row", null, det);
